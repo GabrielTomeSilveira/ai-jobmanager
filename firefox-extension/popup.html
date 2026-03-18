@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html style="width: 500px; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { 
+                width: 500px;
+                min-height: 400px;
+                max-height: 650px;
+                overflow-y: auto;
+                background: #fff;
+            }
+            
+            /* Header */
+            .header {
+                background: linear-gradient(135deg, #0073b1 0%, #005a8b 100%);
+                color: white;
+                padding: 20px;
+                text-align: center;
+            }
+            .header h2 { 
+                font-size: 20px; 
+                margin-bottom: 5px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+            .header p { 
+                font-size: 12px; 
+                opacity: 0.9;
+            }
+            
+            /* Content */
+            .content {
+                padding: 20px;
+            }
+            
+            #analyzeBtn { 
+                width: 100%; 
+                padding: 14px; 
+                background: #0073b1; 
+                color: white; 
+                border: none; 
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 15px;
+                font-weight: 600;
+                transition: all 0.2s;
+            }
+            #analyzeBtn:hover { 
+                background: #005a8b;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0,115,177,0.3);
+            }
+            #analyzeBtn:disabled { 
+                background: #ccc; 
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+            
+            #loading { 
+                display: none; 
+                margin: 20px 0; 
+                text-align: center; 
+                color: #666;
+                padding: 30px;
+                background: #f8f9fa;
+                border-radius: 8px;
+            }
+            .spinner {
+                border: 3px solid #e0e0e0;
+                border-top: 3px solid #0073b1;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 15px;
+            }
+            @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+            
+            #result { 
+                margin-top: 15px; 
+                max-height: 500px; 
+                overflow-y: auto; 
+                font-size: 13px;
+                line-height: 1.6;
+            }
+            
+            .score { font-size: 32px; font-weight: bold; }
+            .score.high { color: #22c55e; }
+            .score.medium { color: #f59e0b; }
+            .score.low { color: #ef4444; }
+            
+            .section { 
+                margin: 15px 0; 
+                padding: 15px; 
+                background: #f8f9fa; 
+                border-radius: 8px;
+                border-left: 4px solid #0073b1;
+            }
+            .section h4 { 
+                margin: 0 0 10px 0; 
+                color: #333; 
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            
+            .error { 
+                color: #dc2626; 
+                background: #fef2f2; 
+                padding: 12px; 
+                border-radius: 6px;
+                border: 1px solid #fecaca;
+            }
+            
+            .copy-btn { 
+                background: #6b7280; 
+                color: white;
+                padding: 8px 16px; 
+                font-size: 12px; 
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                margin-top: 10px;
+                transition: background 0.2s;
+            }
+            .copy-btn:hover { background: #4b5563; }
+            
+            .new-analysis-btn {
+                background: #0073b1;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 600;
+                margin-top: 15px;
+                width: 100%;
+                transition: background 0.2s;
+            }
+            .new-analysis-btn:hover { background: #005a8b; }
+            
+            .job-info {
+                background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+                padding: 12px;
+                border-radius: 6px;
+                font-size: 12px;
+                margin-bottom: 15px;
+                border: 1px solid #bae6fd;
+            }
+            .job-info strong { color: #0369a1; }
+            
+            .help-box {
+                font-size: 11px;
+                color: #666;
+                margin-top: 15px;
+                background: #f8f9fa;
+                padding: 12px;
+                border-radius: 6px;
+                border: 1px solid #e5e7eb;
+            }
+            .help-box strong { color: #374151; }
+            .help-box ol { margin: 8px 0 0 20px; }
+            .help-box li { margin: 4px 0; }
+            
+            /* Scrollbar personalizada */
+            ::-webkit-scrollbar { width: 6px; }
+            ::-webkit-scrollbar-track { background: #f1f1f1; }
+            ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+            ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h2>🤖 AI Job Assistant</h2>
+            <p>Analisa vagas com Ollama + LangGraph + SQLite</p>
+        </div>
+        
+        <div class="content">
+            <button id="analyzeBtn">📊 Analisar Vaga</button>
+            
+            <div id="loading">
+                <div class="spinner"></div>
+                <div style="font-weight: 600; font-size: 14px;">Analisando com IA...</div>
+                <div style="font-size: 11px; color: #999; margin-top: 8px;">Isso pode levar 30-60 segundos</div>
+            </div>
+            
+            <div id="result"></div>
+        </div>
+        
+        <script src="popup.js"></script>
+    </body>
+</html>

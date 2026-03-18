@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+*.pdf
+jobs_database.json
+.DS_Store

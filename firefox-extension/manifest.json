@@ -1,0 +1,26 @@
+{
+  "manifest_version": 2,
+  "name": "AI Job Assistant - DeepSeek",
+  "version": "1.2",
+  "description": "Analisa vagas do LinkedIn com IA DeepSeek + LangGraph",
+  "permissions": [
+    "activeTab",
+    "http://127.0.0.1:8000/*",
+    "storage",
+    "*://www.linkedin.com/*"
+  ],
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Job Assistant"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://www.linkedin.com/jobs/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "48": "icons/icon48.png"
+  }
+}
